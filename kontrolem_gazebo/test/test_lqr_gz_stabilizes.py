@@ -29,6 +29,9 @@ from sensor_msgs.msg import JointState
 def generate_test_description():
     # Hermetic domain so the test never collides with another controller_manager.
     os.environ["ROS_DOMAIN_ID"] = "151"
+    # Plain logs: ANSI bold otherwise splits "activated <name>", so the
+    # assertWaitFor substring below would never match a colorized line.
+    os.environ["RCUTILS_COLORIZED_OUTPUT"] = "0"
 
     pkg = get_package_share_directory("kontrolem_gazebo")
     bringup = os.path.join(pkg, "launch", "gz_bringup.launch.py")
@@ -57,10 +60,16 @@ class TestLqrStabilizes(unittest.TestCase):
         rclpy.shutdown()
 
     def test_pendulum_stays_upright(self, proc_output):
-        # Wait for the controller manager (in the sim process) to report the
-        # LQR controller active, i.e. the gz_ros2_control stack came up.
-        proc_output.assertWaitFor(
-            "Configured and activated lqr_controller", timeout=90, stream="stdout")
+        # Wait for the LQR controller's own on_configure log (emitted by the
+        # controller running inside the gz_ros2_control controller manager) —
+        # proof the plugin instantiated and parsed its exported artifact. We key
+        # on this rather than the ros2_control spawner's "Configured and
+        # activated" banner because the spawner hardcodes ANSI color around the
+        # controller name, which splits that substring. Activation follows
+        # immediately; the bounded-joint and exit-code checks below confirm it.
+        # No stream= filter: rcutils logs to stderr, so restricting to stdout
+        # would never see this line.
+        proc_output.assertWaitFor("loaded lqr artifact", timeout=90)
 
         # Collect joint states for a while of wall time. Once the sim is
         # stepping and the controller is holding, positions stay bounded.

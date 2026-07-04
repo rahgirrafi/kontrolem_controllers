@@ -14,12 +14,16 @@ runtime, just realtime-safe matrix–vector math.
 | URDF → LTI plant → Riccati / H∞   | load `<name>_ros2_control.yaml`        |
 | runs once, offline                | runs at the controller rate, on-robot  |
 
+📖 **Documentation** is part of the unified Kontrol'Em docs — see the
+[Runtime & deployment](https://rahgirrafi.github.io/kontrolem/runtime/index.html)
+section (sources under `docs/runtime/` in the [kontrolem](https://github.com/rahgirrafi/kontrolem) repo).
+
 ## Packages
 
 | Package | Description |
 | ------- | ----------- |
 | `kontrolem_controllers` | umbrella metapackage |
-| `kontrolem_controllers_base` | shared library: artifact loader ([export contract](docs/export_contract.md)), static-gain & dynamic-compensator cores (Tustin discretization), validity guard, chainable controller base |
+| `kontrolem_controllers_base` | shared library: artifact loader ([export contract](https://rahgirrafi.github.io/kontrolem/runtime/export_contract.html)), static-gain & dynamic-compensator cores (Tustin discretization), validity guard, chainable controller base |
 | `lqr_controller` | static state feedback `u = u_eq − K·x` |
 | `lqg_controller` | LQG output-feedback compensator (Kalman + LQR as one LTI), runs from position-only measurements |
 | `hinf_controller` | H∞ output-feedback compensator (`hinf` / `hinf_mixsyn` designs) |
@@ -41,8 +45,10 @@ chained (exposing per-joint `position`/`velocity` reference interfaces that
 a stock upstream controller can claim). Cascades are wired purely in
 controller-manager YAML — see `lqr_controller/config/*_chained.yaml`.
 
-Physics validation runs in **Isaac Sim** via `topic_based_ros2_control`;
-see [`isaac/README.md`](isaac/README.md).
+Physics validation runs headless in **Gazebo Fortress** (see
+[`kontrolem_gazebo/README.md`](kontrolem_gazebo/README.md)) — LQR/LQG/H∞ all
+balance the pendulum in CI — and, with a GPU, in **Isaac Sim** via
+`topic_based_ros2_control` (see [`isaac/README.md`](isaac/README.md)).
 
 ## Safety: the validity guard
 

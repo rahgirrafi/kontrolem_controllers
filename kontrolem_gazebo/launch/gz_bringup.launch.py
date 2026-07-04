@@ -58,10 +58,23 @@ def _setup(context, *args, **kwargs):
 
     # Gazebo server (headless). The gz_ros2_control plugin embedded in the
     # spawned model brings up the controller manager on sim time.
+    #
+    # Fortress finds *system* plugins on IGN_GAZEBO_SYSTEM_PLUGIN_PATH (not
+    # LD_LIBRARY_PATH), and sourcing ROS does not set it. A top-level
+    # SetEnvironmentVariable does not reliably reach this subprocess, so inject
+    # it directly via additional_env pointing at the dir holding
+    # libgz_ros2_control-system.so.
+    gz_plugin_path = os.pathsep.join(
+        p for p in [
+            os.path.join(get_package_prefix("gz_ros2_control"), "lib"),
+            os.environ.get("IGN_GAZEBO_SYSTEM_PLUGIN_PATH", ""),
+            os.environ.get("LD_LIBRARY_PATH", ""),
+        ] if p)
     gz_flags = "-r -s -v 3" if not gui else "-r -v 3"
     gz_server = ExecuteProcess(
         cmd=["ign", "gazebo", *gz_flags.split(), world],
         output="screen",
+        additional_env={"IGN_GAZEBO_SYSTEM_PLUGIN_PATH": gz_plugin_path},
     )
 
     robot_state_publisher = Node(
@@ -130,20 +143,13 @@ def generate_launch_description():
         DeclareLaunchArgument(
             "gui", default_value="false",
             description="run the Gazebo GUI (default headless server only)"),
-        # Make the pendulum world's resources discoverable by name.
+        # Make the pendulum world's resources discoverable by name. (The gz
+        # server's IGN_GAZEBO_SYSTEM_PLUGIN_PATH is injected via additional_env
+        # on the ExecuteProcess in _setup, which reliably reaches the subprocess
+        # where a top-level SetEnvironmentVariable does not.)
         SetEnvironmentVariable(
             "IGN_GAZEBO_RESOURCE_PATH",
             os.path.join(
                 get_package_share_directory("kontrolem_gazebo"), "worlds")),
-        # Fortress finds system plugins on IGN_GAZEBO_SYSTEM_PLUGIN_PATH (not
-        # LD_LIBRARY_PATH), and sourcing ROS does not set it, so point it at the
-        # dir holding libgz_ros2_control-system.so.
-        SetEnvironmentVariable(
-            "IGN_GAZEBO_SYSTEM_PLUGIN_PATH",
-            os.pathsep.join([
-                os.path.join(get_package_prefix("gz_ros2_control"), "lib"),
-                os.environ.get("IGN_GAZEBO_SYSTEM_PLUGIN_PATH", ""),
-                os.environ.get("LD_LIBRARY_PATH", ""),
-            ])),
         OpaqueFunction(function=_setup),
     ])

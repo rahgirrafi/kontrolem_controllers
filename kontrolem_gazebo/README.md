@@ -72,3 +72,15 @@ plant is being stabilized, not toppling.
   controllers' `command_interface: effort`.
 - **Dynamic compensators.** As everywhere, LQG/H∞ set `update_rate` explicitly
   equal to `controller_manager.update_rate` (the Tustin discretization rate).
+- **System-plugin path.** Fortress locates *system* plugins via
+  `IGN_GAZEBO_SYSTEM_PLUGIN_PATH` (not `LD_LIBRARY_PATH`), and sourcing ROS does
+  not set it, so `libgz_ros2_control-system.so` (in `<gz_ros2_control>/lib`,
+  i.e. `/opt/ros/$ROS_DISTRO/lib`) is not found by default. The launch injects
+  it via `additional_env` on the `ign gazebo` `ExecuteProcess` — a top-level
+  `SetEnvironmentVariable` does **not** reliably reach that subprocess.
+- **Log-scraping the activation.** The launch test waits on the controller's own
+  `on_configure` line (`loaded lqr artifact …`), not the ros2_control spawner's
+  `Configured and activated <name>` banner: the spawner hardcodes ANSI color
+  around the controller name (ignoring `RCUTILS_COLORIZED_OUTPUT`), which splits
+  that substring. It also uses no `stream=` filter on `assertWaitFor` because
+  rcutils logs to **stderr**, not stdout.
