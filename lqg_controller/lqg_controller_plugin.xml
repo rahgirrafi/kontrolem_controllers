@@ -1,0 +1,11 @@
+<library path="lqg_controller">
+  <class name="lqg_controller/LqgController"
+         type="lqg_controller::LqgController"
+         base_class_type="controller_interface::ChainableControllerInterface">
+    <description>
+      Chainable LQG output-feedback controller running the exported dynamic
+      compensator (ctrl_A/B/C/D) from an &lt;name&gt;_ros2_control.yaml artifact,
+      Tustin-discretized at the controller update rate.
+    </description>
+  </class>
+</library>

@@ -1,0 +1,30 @@
+# controller_manager configuration for the LQG balancing demo in Gazebo
+# Fortress. LQG runs from position-only measurements (the exported compensator
+# carries the Kalman observer), so no velocity state is claimed.
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    lqg_controller:
+      type: lqg_controller/LqgController
+
+lqg_controller:
+  ros__parameters:
+    artifact_path: package://lqg_controller/config/lqg_cart_double_pendulum_ros2_control.yaml
+    # Must equal controller_manager.update_rate (Tustin discretization rate).
+    update_rate: 100
+    command_interface: effort
+    state_position_interface: position
+    state_velocity_interface: velocity
+    validity:
+      q_dev_max_default: 0.3
+      qd_max: 0.0
+      safe_action: hold_u_eq
+    validity_joints:
+      - cart_joint
+    validity_overrides:
+      cart_joint:
+        q_dev_max: 0.5

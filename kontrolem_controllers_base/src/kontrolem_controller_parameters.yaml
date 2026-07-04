@@ -1,0 +1,48 @@
+kontrolem_controller:
+  artifact_path:
+    type: string
+    default_value: ""
+    description: "Path to the <name>_ros2_control.yaml artifact exported by state_space_setup_assistant (docs/export_contract.md)."
+  command_interface:
+    type: string
+    default_value: "effort"
+    description: "Command interface type claimed on each actuated joint."
+  state_position_interface:
+    type: string
+    default_value: "position"
+    description: "State interface type read as joint position."
+  state_velocity_interface:
+    type: string
+    default_value: "velocity"
+    description: "State interface type read as joint velocity."
+  update_rate:
+    type: int
+    default_value: 0
+    description: "Rate (Hz) used to discretize a dynamic compensator. 0 means use the controller manager's update rate."
+    validation:
+      gt_eq<>: [0]
+  validity:
+    q_dev_max_default:
+      type: double
+      default_value: 0.5
+      description: "Global bound on |q - q_eq| per joint (rad or m). The linearized gains are only trusted inside this region. <= 0 disables the position guard for joints without an explicit override."
+    qd_max:
+      type: double
+      default_value: 0.0
+      description: "Global bound on |qdot| per joint. <= 0 disables the velocity guard. Only enforced when velocity state interfaces are claimed."
+    safe_action:
+      type: string
+      default_value: "hold_u_eq"
+      description: "Action when the state leaves the validity region: hold_u_eq (command the equilibrium feedforward), zero_command, or deactivate (report an error so the controller manager deactivates this controller)."
+      validation:
+        one_of<>: [["hold_u_eq", "zero_command", "deactivate"]]
+  validity_joints:
+    type: string_array
+    default_value: []
+    description: "Joints with per-joint validity overrides (see validity_overrides)."
+  validity_overrides:
+    __map_validity_joints:
+      q_dev_max:
+        type: double
+        default_value: 0.0
+        description: "Per-joint bound on |q - q_eq|; overrides the artifact's validity_region and validity.q_dev_max_default. <= 0 disables the guard for this joint."

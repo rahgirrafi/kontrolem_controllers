@@ -1,0 +1,28 @@
+# controller_manager configuration for the LQR balancing demo in Gazebo
+# Fortress. Loaded by the gz_ros2_control system plugin embedded in the sim
+# process, so the controller manager runs on sim time automatically.
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    lqr_controller:
+      type: lqr_controller/LqrController
+
+lqr_controller:
+  ros__parameters:
+    artifact_path: package://lqr_controller/config/lqr_cart_double_pendulum_ros2_control.yaml
+    command_interface: effort
+    state_position_interface: position
+    state_velocity_interface: velocity
+    validity:
+      q_dev_max_default: 0.3
+      qd_max: 0.0
+      safe_action: hold_u_eq
+    validity_joints:
+      - cart_joint
+    validity_overrides:
+      cart_joint:
+        q_dev_max: 0.5

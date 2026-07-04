@@ -1,0 +1,38 @@
+# Cascade configuration: a stock forward_command_controller writes the LQR
+# controller's exported position reference interfaces (the setpoint the LQR
+# regulates to), proving the chain is wired purely in YAML with an upstream
+# controller and no custom code.
+#
+# When the upstream controller claims lqr_controller/<joint>/position, the
+# controller manager puts lqr_controller into chained mode: it then reads its
+# setpoint from those reference interfaces instead of the ~/reference topic.
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    lqr_controller:
+      type: lqr_controller/LqrController
+
+    reference_generator:
+      type: forward_command_controller/ForwardCommandController
+
+lqr_controller:
+  ros__parameters:
+    artifact_path: package://lqr_controller/config/lqr_cart_double_pendulum_ros2_control.yaml
+    command_interface: effort
+    validity:
+      q_dev_max_default: 0.3
+      safe_action: hold_u_eq
+
+reference_generator:
+  ros__parameters:
+    # Target the LQR controller's exported position reference interfaces
+    # (<downstream_controller>/<joint>): claiming them chains the two.
+    joints:
+      - lqr_controller/cart_joint
+      - lqr_controller/joint1
+      - lqr_controller/joint2
+    interface_name: position

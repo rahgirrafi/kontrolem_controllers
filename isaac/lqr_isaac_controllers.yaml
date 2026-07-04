@@ -1,0 +1,30 @@
+# controller_manager configuration for the LQR balancing demo against Isaac
+# Sim. Identical control config to the mock-hardware demo; the difference is
+# entirely in the URDF hardware plugin (topic_based_ros2_control) and
+# use_sim_time, so the same exported artifact drives both.
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz; must be <= half the Isaac physics rate (200 Hz)
+    use_sim_time: true
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    lqr_controller:
+      type: lqr_controller/LqrController
+
+lqr_controller:
+  ros__parameters:
+    artifact_path: package://lqr_controller/config/lqr_cart_double_pendulum_ros2_control.yaml
+    command_interface: effort
+    state_position_interface: position
+    state_velocity_interface: velocity
+    validity:
+      q_dev_max_default: 0.3
+      qd_max: 0.0
+      safe_action: hold_u_eq
+    validity_joints:
+      - cart_joint
+    validity_overrides:
+      cart_joint:
+        q_dev_max: 0.5

@@ -1,0 +1,17 @@
+# ROS 2 / colcon build products
+build/
+install/
+log/
+
+# Sphinx docs build
+docs/_build/
+
+# Python
+__pycache__/
+*.pyc
+
+# Editor / OS
+*.swp
+.DS_Store
+
+docs/

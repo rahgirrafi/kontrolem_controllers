@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-22.04
+    container: ros:humble
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src/kontrolem_controllers
+
+      - name: Clone test dependency (kontrolem_example_robots)
+        run: |
+          git clone --depth 1 https://github.com/rahgirrafi/kontrolem_example_robots.git \
+            src/kontrolem_example_robots
+
+      - name: Install dependencies
+        run: |
+          apt-get update
+          rosdep update --rosdistro humble
+          rosdep install --from-paths src --ignore-src -y --rosdistro humble
+
+      - name: Build
+        shell: bash
+        run: |
+          source /opt/ros/humble/setup.bash
+          colcon build --packages-up-to kontrolem_controllers \
+            --cmake-args -DCMAKE_BUILD_TYPE=RelWithDebInfo
+
+      - name: Test
+        shell: bash
+        run: |
+          source /opt/ros/humble/setup.bash
+          source install/setup.bash
+          colcon test --packages-select \
+            kontrolem_controllers_base lqr_controller lqg_controller hinf_controller \
+            --event-handlers console_cohesion+
+          colcon test-result --verbose
+
+  docs:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install docs dependencies
+        run: pip install -r docs/requirements.txt
+      - name: Build docs (warnings are errors)
+        run: sphinx-build -b html -W --keep-going docs docs/_build/html

@@ -1,0 +1,10 @@
+<library path="lqr_controller">
+  <class name="lqr_controller/LqrController"
+         type="lqr_controller::LqrController"
+         base_class_type="controller_interface::ChainableControllerInterface">
+    <description>
+      Chainable LQR state-feedback controller (u = u_eq - K x) consuming an
+      &lt;name&gt;_ros2_control.yaml artifact from state_space_setup_assistant.
+    </description>
+  </class>
+</library>

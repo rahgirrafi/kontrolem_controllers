@@ -1,0 +1,33 @@
+# controller_manager configuration for the LQR balancing demo.
+#
+# The artifact_path is filled in by the launch file (it resolves the installed
+# share path at runtime), so this file stays location-independent.
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    lqr_controller:
+      type: lqr_controller/LqrController
+
+lqr_controller:
+  ros__parameters:
+    # package:// URIs are resolved against the ament index at configure time,
+    # so this stays independent of the install prefix.
+    artifact_path: package://lqr_controller/config/lqr_cart_double_pendulum_ros2_control.yaml
+    command_interface: effort
+    state_position_interface: position
+    state_velocity_interface: velocity
+    validity:
+      # Trust the linearization within 0.5 m of cart travel and 0.3 rad of
+      # each pendulum angle; hold the equilibrium feedforward outside it.
+      q_dev_max_default: 0.3
+      qd_max: 0.0
+      safe_action: hold_u_eq
+    validity_joints:
+      - cart_joint
+    validity_overrides:
+      cart_joint:
+        q_dev_max: 0.5
