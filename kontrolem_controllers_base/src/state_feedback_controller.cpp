@@ -56,4 +56,18 @@ void StateFeedbackController::compute_command()
   u_cmd_ = core_.compute(x_dev_, x_ref_dev_);
 }
 
+std::vector<std::string> StateFeedbackController::error_labels() const
+{
+  // Error is the state error x - x_ref: positions then velocities.
+  std::vector<std::string> labels;
+  labels.reserve(2 * artifact_.joint_names.size());
+  for (const auto & joint : artifact_.joint_names) {
+    labels.push_back(joint + " (pos)");
+  }
+  for (const auto & joint : artifact_.joint_names) {
+    labels.push_back(joint + " (vel)");
+  }
+  return labels;
+}
+
 }  // namespace kontrolem_controllers_base

@@ -58,6 +58,13 @@ if(BUILD_TESTING)
   target_compile_definitions(test_lqr_controller
     PRIVATE "TEST_ARTIFACT_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/../kontrolem_controllers_base/test/artifacts\"")
 
+  ament_add_gtest(test_lqr_diagnostics test/test_lqr_diagnostics.cpp)
+  target_link_libraries(test_lqr_diagnostics ${PROJECT_NAME})
+  ament_target_dependencies(test_lqr_diagnostics
+    controller_manager ros2_control_test_assets)
+  target_compile_definitions(test_lqr_diagnostics
+    PRIVATE "TEST_ARTIFACT_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/../kontrolem_controllers_base/test/artifacts\"")
+
   add_launch_test(test/test_e2e_mock_hardware.py
     TIMEOUT 120
   )

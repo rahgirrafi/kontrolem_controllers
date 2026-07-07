@@ -36,7 +36,15 @@ LQR_R = 0.1
 LQG_NOISE = {'W': 1e-3, 'V': 1e-4}
 # URDF <damping> values (pinocchio does not read them from the URDF).
 JOINT_DAMPING = {'cart_joint': 1.0, 'joint1': 0.05, 'joint2': 0.02}
-ACTUATED = ['cart_joint', 'joint1']
+# Underactuated cart-double-inverted-pendulum: only the cart is driven; both
+# pendulum joints are passive. The single cart force must balance the whole
+# two-link pole (the classic underactuated benchmark).
+ACTUATED = ['cart_joint']
+# Every joint carries an encoder (all three export position/velocity state
+# interfaces in the URDF), so the dynamic compensators (LQG/H-inf) measure all
+# joint positions even though only the cart is actuated — the natural, well-
+# conditioned choice now that "actuated" no longer equals "measured".
+MEASURED = ['cart_joint', 'joint1', 'joint2']
 DT = 0.01           # equivalence-trace rate: 100 Hz
 N_STEPS = 50
 N_LQR_CASES = 8
@@ -75,6 +83,7 @@ def main():
         str(urdf),
         q_eq=np.zeros(3),
         actuated_joints=ACTUATED,
+        output_joints=MEASURED,
         joint_damping=JOINT_DAMPING,
     )
     print(model.summary())
@@ -149,13 +158,14 @@ def main():
         str(urdf),
         q_eq=np.zeros(3),
         actuated_joints=ACTUATED,
+        output_joints=MEASURED,
         joint_damping=JOINT_DAMPING,
         velocity_outputs=True,
     )
     hp = Plant.from_model(hinf_model)
     n, m, p = hp.n_states, hp.n_inputs, hp.n_outputs
     W1, W2, EPS_D, EPS_N = 2.0, 0.1, 1.0, 0.05
-    nz1 = 2  # penalize the two measured positions
+    nz1 = 3  # penalize the three measured positions
     A_aug = hp.A
     B_aug = np.hstack([EPS_D * hp.B, np.zeros((n, p)), hp.B])
     C_aug = np.vstack([W1 * hp.C[:nz1], np.zeros((m, n)), -hp.C])

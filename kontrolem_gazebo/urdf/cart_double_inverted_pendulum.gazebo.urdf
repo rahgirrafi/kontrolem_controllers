@@ -175,7 +175,7 @@
     <limit
       lower="-3.14159"
       upper="3.14159"
-      effort="100"
+      effort="0.0"
       velocity="20"/>
 
     <dynamics
@@ -230,18 +230,16 @@
 
     </joint>
 
-    <!-- Actuated Joint -->
+    <!-- Passive Joint (first pendulum link, no actuation) -->
 
     <joint name="joint1">
-
-      <command_interface name="effort"/>
 
       <state_interface name="position"/>
       <state_interface name="velocity"/>
 
     </joint>
 
-    <!-- Passive Joint -->
+    <!-- Passive Joint (second pendulum link, no actuation) -->
 
     <joint name="joint2">
 

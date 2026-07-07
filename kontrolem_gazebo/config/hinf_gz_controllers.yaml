@@ -14,6 +14,7 @@ controller_manager:
 hinf_controller:
   ros__parameters:
     artifact_path: package://hinf_controller/config/hinf_cart_double_pendulum_ros2_control.yaml
+    publish_diagnostics: true   # feed the response_monitor live dashboard
     # Must equal controller_manager.update_rate (Tustin discretization rate).
     update_rate: 100
     command_interface: effort

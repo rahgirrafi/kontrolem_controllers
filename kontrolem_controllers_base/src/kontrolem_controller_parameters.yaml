@@ -21,6 +21,17 @@ kontrolem_controller:
     description: "Rate (Hz) used to discretize a dynamic compensator. 0 means use the controller manager's update rate."
     validation:
       gt_eq<>: [0]
+  publish_diagnostics:
+    type: bool
+    default_value: false
+    description: "Publish a realtime-safe std_msgs/Float64MultiArray on ~/diagnostics every update (reference, state, error, command, observer state, timing, validity flags) for the live monitor. Off by default; adds a lock-free publish to the update loop when on."
+    read_only: true
+  diagnostics_decimation:
+    type: int
+    default_value: 1
+    description: "Publish diagnostics every Nth update; caps the ~/diagnostics rate on fast loops (e.g. 10 -> 100 Hz loop publishes at 10 Hz)."
+    validation:
+      gt_eq<>: [1]
   validity:
     q_dev_max_default:
       type: double

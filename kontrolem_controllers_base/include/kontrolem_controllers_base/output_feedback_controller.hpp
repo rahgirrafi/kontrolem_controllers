@@ -31,6 +31,9 @@ protected:
   controller_interface::CallbackReturn configure_law() override;
   void reset_law() override { core_.reset(); }
   void compute_command() override;
+  const Eigen::VectorXd * tracking_error() const override { return &y_err_; }
+  const Eigen::VectorXd * observer_state() const override { return &core_.state(); }
+  std::vector<std::string> error_labels() const override { return artifact_.output_names; }
 
 private:
   DynamicCompensatorCore core_;

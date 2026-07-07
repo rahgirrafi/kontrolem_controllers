@@ -28,6 +28,8 @@ protected:
   controller_interface::CallbackReturn configure_law() override;
   void reset_law() override {}
   void compute_command() override;
+  const Eigen::VectorXd * tracking_error() const override { return &core_.error(); }
+  std::vector<std::string> error_labels() const override;
 
 private:
   StaticGainCore core_;

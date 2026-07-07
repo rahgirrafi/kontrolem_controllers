@@ -63,9 +63,10 @@ holds upright. Perturb it in the Isaac viewport and watch the cart recover.
 ## Gotchas encoded here
 
 - **Effort-only joints.** The importer's default drive is set to *none* and the
-  script zeroes any residual stiffness/damping on `cart_joint`/`joint1`. A
+  script zeroes any residual stiffness/damping on the actuated `cart_joint`. A
   non-zero position/velocity drive silently fights the effort command and masks
-  instability.
+  instability. The passive `joint1`/`joint2` keep their URDF damping and get no
+  drive.
 - **Physics rate ≥ 2× controller rate.** Physics steps at 200 Hz for the 100 Hz
   controller; the plant's unstable poles (≈ +3.25, +7.43 rad/s) leave little
   margin, and coarse stepping destabilizes an otherwise-good design.

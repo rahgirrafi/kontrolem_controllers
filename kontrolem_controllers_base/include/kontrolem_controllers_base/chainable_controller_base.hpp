@@ -5,6 +5,7 @@
 #define KONTROLEM_CONTROLLERS_BASE__CHAINABLE_CONTROLLER_BASE_HPP_
 
 #include <Eigen/Dense>
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <vector>
@@ -15,7 +16,9 @@
 #include "kontrolem_controllers_base/validity_guard.hpp"
 #include "rclcpp_lifecycle/state.hpp"
 #include "realtime_tools/realtime_buffer.hpp"
+#include "realtime_tools/realtime_publisher.hpp"
 #include "std_msgs/msg/float64_multi_array.hpp"
+#include "std_msgs/msg/string.hpp"
 
 namespace kontrolem_controllers_base
 {
@@ -63,6 +66,20 @@ protected:
   /// Runs in the realtime loop: no allocation, no locks, no blocking.
   virtual void compute_command() = 0;
 
+  // --- optional diagnostics hooks (default: signal absent) ---------------
+  /// The law's tracking-error vector for the diagnostics feed, or nullptr.
+  /// State feedback returns the state error (x - x_ref, 2*n_joints);
+  /// output feedback returns the output error (n_outputs).
+  virtual const Eigen::VectorXd * tracking_error() const { return nullptr; }
+  /// The estimator/compensator state xi for dynamic controllers, or nullptr
+  /// for static-gain (LQR) controllers that carry no observer.
+  virtual const Eigen::VectorXd * observer_state() const { return nullptr; }
+  /// Human-readable name for each entry of the tracking-error vector, in the
+  /// same order (e.g. "cart_joint (pos)" for state feedback, "cart_joint.q"
+  /// for output feedback). Advertised once on ~/diagnostics_info so the live
+  /// monitor can label the error channels. Empty => generic labels.
+  virtual std::vector<std::string> error_labels() const { return {}; }
+
   // --- ChainableControllerInterface --------------------------------------
   std::vector<hardware_interface::CommandInterface> on_export_reference_interfaces() override;
   controller_interface::return_type update_reference_from_subscribers() override;
@@ -72,6 +89,13 @@ protected:
   /// Effective discretization rate: the update_rate parameter if set,
   /// otherwise the controller manager's rate. 0 if neither is available.
   unsigned int effective_update_rate() const;
+
+  /// Build the ~/diagnostics publisher and its fixed MultiArrayLayout once
+  /// (called from on_activate, after the interfaces/law are resolved).
+  void setup_diagnostics();
+  /// Fill the preallocated diagnostics array and publish it lock-free.
+  /// Realtime-safe: only runs when enabled and trylock() succeeds.
+  void publish_diagnostics(double t, double period_s, double update_us, bool valid);
 
   // --- shared state -------------------------------------------------------
   Artifact artifact_;
@@ -97,6 +121,19 @@ private:
   rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr reference_subscriber_;
   realtime_tools::RealtimeBuffer<std::shared_ptr<std_msgs::msg::Float64MultiArray>>
     reference_buffer_;
+
+  // --- diagnostics feed (opt-in, allocation-free after setup) -------------
+  bool diag_enabled_{false};
+  unsigned int diag_decimation_{1};
+  unsigned int diag_counter_{0};
+  std::unique_ptr<realtime_tools::RealtimePublisher<std_msgs::msg::Float64MultiArray>> diag_pub_;
+  // Latched channel-label metadata, published once so a late-joining monitor
+  // can name the diagnostics channels (joint/output order is the artifact's).
+  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr diag_info_pub_;
+  // Offsets into the flat data array, resolved once in setup_diagnostics().
+  std::size_t diag_off_x_{0}, diag_off_ref_{0}, diag_off_err_{0};
+  std::size_t diag_off_u_{0}, diag_off_xhat_{0};
+  std::size_t diag_len_ref_{0}, diag_len_err_{0}, diag_len_xhat_{0};
 };
 
 }  // namespace kontrolem_controllers_base

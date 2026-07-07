@@ -35,6 +35,8 @@ public:
   const Eigen::VectorXd & step(const Eigen::Ref<const Eigen::VectorXd> & y);
 
   const Eigen::VectorXd & command() const { return u_; }
+  /// Current compensator/observer state xi (the estimator's internal state).
+  const Eigen::VectorXd & state() const { return xi_; }
   Eigen::Index n_state() const { return Ad_.rows(); }
   Eigen::Index n_outputs() const { return Bd_.cols(); }
   Eigen::Index n_inputs() const { return Cd_.rows(); }

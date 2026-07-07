@@ -36,6 +36,8 @@ public:
   }
 
   const Eigen::VectorXd & command() const { return u_; }
+  /// Last state error (x - x_ref), deviation coordinates, length 2*n_joints.
+  const Eigen::VectorXd & error() const { return x_err_; }
   Eigen::Index n_states() const { return K_.cols(); }
   Eigen::Index n_inputs() const { return K_.rows(); }
 

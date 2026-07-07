@@ -66,7 +66,9 @@ from pxr import Gf, PhysicsSchemaTools, PhysxSchema, Sdf, UsdLux, UsdPhysics  # 
 extensions.enable_extension("isaacsim.ros2.bridge")
 simulation_app.update()
 
-ACTUATED_JOINTS = ["cart_joint", "joint1"]
+# Only the cart is driven; joint1/joint2 are passive (matches the URDF's
+# ros2_control block and the exported controller artifacts).
+ACTUATED_JOINTS = ["cart_joint"]
 PHYSICS_DT = 1.0 / args.physics_hz
 
 # --- import the URDF as a physics articulation ---------------------------

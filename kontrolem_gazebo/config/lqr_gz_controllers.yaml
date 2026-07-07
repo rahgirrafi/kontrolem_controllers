@@ -15,6 +15,7 @@ lqr_controller:
   ros__parameters:
     artifact_path: package://lqr_controller/config/lqr_cart_double_pendulum_ros2_control.yaml
     command_interface: effort
+    publish_diagnostics: true   # feed the response_monitor live dashboard
     state_position_interface: position
     state_velocity_interface: velocity
     validity:
